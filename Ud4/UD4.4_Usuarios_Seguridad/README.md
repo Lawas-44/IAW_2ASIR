@@ -55,13 +55,19 @@ occ status
 
 ## E1 · Usuarios y grupos por web y por occ (2 pt)
 
-**Contexto.** Como administrador, en **Avatar → Cuentas** creamos los tres grupos de la empresa (`Direccion`, `Ventas`, `Tecnico`) y la primera cuenta, `dir_marta`, dentro de Direccion y con cuota de 5 GB.
+**Contexto.** Como administrador, en **Avatar → Cuentas** creamos los tres grupos de la empresa con el botón **+** del apartado *Grupos* del panel izquierdo: `Direccion`, `Ventas` y `Tecnico`, sin tildes para evitar problemas al escribirlos en la terminal.
 
-![Grupos y dir_marta creados desde la web](img/e1_web_grupos_marta.png)
+![Grupos creados desde la web](img/e1_web_grupos.png)
 
-> 📸 Pendiente: pantalla **Cuentas** con los 3 grupos en el panel izquierdo y `dir_marta` (grupo Direccion, cuota 5 GB).
+**Deducción.** Los tres grupos ya existen, pero solo `Direccion` muestra un contador (**1**): es el único que tiene un miembro, porque en ese momento solo se había creado `dir_marta`. Un grupo vacío no da acceso a nada; tendrá efecto cuando le compartamos carpetas (E3).
 
-**Contexto.** El resto de cuentas las creamos desde la terminal con `occ`, que pide la contraseña de forma interactiva:
+**Contexto.** Con **+ Nueva cuenta** creamos la primera cuenta desde la web: nombre de cuenta `dir_marta`, nombre mostrado *Marta*, grupo **Direccion** y cuota de 5 GB.
+
+![dir_marta creada desde la web](img/e1_web_marta.png)
+
+**Deducción.** La web distingue el **nombre de la cuenta** (`dir_marta`), que es el identificador fijo con el que se inicia sesión y con el que trabaja `occ`, del **nombre mostrado** (*Marta*), que es solo una etiqueta y se puede cambiar. Por eso los comandos de la práctica usan siempre `dir_marta`. *(El correo de la captura está pixelado.)*
+
+**Contexto.** El resto de cuentas las creamos desde la terminal con `occ`, que pide la contraseña de forma interactiva (por eso el alias lleva `-it`). Después damos 2 GB de cuota a Luis y a Pablo:
 
 ```bash
 occ user:add --display-name="Luis García" --group=Ventas ven_luis
@@ -73,7 +79,10 @@ occ user:setting tec_pablo files quota "2 GB"
 
 ![Creación de usuarios con occ](img/e1_occ_user_add.png)
 
-> 📸 Pendiente: terminal con el alias y los tres `occ user:add` con su mensaje *The account "…" was created successfully* y *Account "…" added to group "…"*.
+**Deducción.**
+- Cada `user:add` hace tres cosas en una sola orden: crea la cuenta (*was created successfully*), pone el nombre mostrado (*Display name set to*) y la mete en su grupo (*added to group*). Desde la web serían varios clics por persona; con `occ` se puede meter en un script para dar de alta a toda una plantilla.
+- Al lanzar por error dos veces el alta de Luis, `occ` responde **`The account "ven_luis" already exists.`** y no hace nada: el nombre de cuenta es **único**, así que no se pueden crear duplicados aunque se repita el comando.
+- `user:setting … quota` no muestra salida cuando funciona: en Linux, la ausencia de mensaje es la señal de éxito. Lo comprobamos después con `user:info` (E2).
 
 ```bash
 occ user:list
@@ -82,22 +91,17 @@ occ group:list
 
 ![Listado de usuarios y grupos](img/e1_occ_listado.png)
 
-> 📸 Pendiente: salida de `occ user:list` (4 cuentas + admin) y `occ group:list` (cada grupo con sus miembros).
+**Deducción.** `user:list` muestra las 5 cuentas (`nombre de cuenta: nombre mostrado`) y `group:list` confirma que cada persona está en su departamento: Direccion → `dir_marta`, Tecnico → `tec_pablo`, Ventas → `ven_ana` y `ven_luis`; el grupo `admin` solo tiene a `admin`. Ningún empleado es administrador, que es lo correcto: administrar Nextcloud no forma parte de su trabajo.
 
 ![Cuentas finales en la web](img/e1_web_cuentas_final.png)
 
-> 📸 Pendiente: pantalla **Cuentas** con las 4 cuentas, su grupo y su cuota a la vista.
-
-**Deducción.**
-- Las cuentas creadas con `occ` aparecen en la web igual que la de Marta: los dos métodos escriben en la **misma base de datos** de Nextcloud; la web es cómoda para una cuenta, `occ` sirve para automatizar altas (un script con 40 empleados).
-- `-u www-data` es obligatorio: `occ` se ejecuta con el usuario dueño de los archivos de Nextcloud; si se lanza como root, crea ficheros que luego el servidor web no puede leer.
-- Al dar de alta a cada persona ya en su grupo, recibe automáticamente todo lo compartido con ese grupo (se ve en E3), sin tocar nada más.
+**Deducción.** Las cuentas creadas con `occ` aparecen en la web exactamente igual que la de Marta, con su nombre mostrado y su grupo. Los dos métodos escriben en la **misma base de datos** de Nextcloud: la web es cómoda para un alta suelta y la terminal sirve para automatizar. Al dar de alta a cada persona ya dentro de su grupo, recibirá automáticamente todo lo que se comparta con ese grupo, sin tocar nada más.
 
 ---
 
 ## E2 · Cuota y rechazo del archivo de 15 MB (1,5 pt)
 
-**Contexto.** Ponemos a `ven_ana` una cuota de **10 MB** para comprobar que el límite se aplica:
+**Contexto.** Ponemos a `ven_ana` una cuota de **10 MB** para comprobar que el límite se aplica, y consultamos su ficha:
 
 ```bash
 occ user:setting ven_ana files quota "10 MB"
@@ -106,7 +110,10 @@ occ user:info ven_ana
 
 ![Cuota de Ana por occ](img/e2_occ_cuota.png)
 
-> 📸 Pendiente: salida de `occ user:info ven_ana` con `quota: 10 MB` y el grupo Ventas.
+**Deducción.**
+- `quota: 10 MB` confirma la cuota, y el bloque `storage` lo traduce a bytes: `total` y `free` valen **10485760**, es decir, 10 × 1024 × 1024. Nextcloud usa unidades binarias (1 MB = 1024 KB), así que el límite real es de 10 MiB.
+- `used: 0` y `last_seen: never`: Ana todavía no ha iniciado sesión ni subido nada, así que tiene la cuota entera libre. Cualquier archivo de más de 10 MB debería ser rechazado.
+- `user_directory: /var/www/html/data/ven_ana` indica dónde se guardarán sus archivos dentro del contenedor (en el volumen `ud4nube_nextcloud`): la cuota limita lo que puede ocupar esa carpeta.
 
 **Contexto.** Entramos como `ven_ana` (ventana de incógnito) e intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
 
@@ -259,11 +266,11 @@ Guarda cada captura en `img/` con el nombre indicado; así el README las muestra
 
 | # | Archivo | Qué se ve |
 |---|---|---|
-| 1 | `e1_web_grupos_marta.png` | Cuentas: 3 grupos + `dir_marta` (5 GB) |
-| 2 | `e1_occ_user_add.png` | Terminal con los `occ user:add` |
-| 3 | `e1_occ_listado.png` | `occ user:list` y `occ group:list` |
-| 4 | `e1_web_cuentas_final.png` | Cuentas: los 4 usuarios con grupo y cuota |
-| 5 | `e2_occ_cuota.png` | `occ user:info ven_ana` con 10 MB |
+| 1 | `e1_web_grupos.png` + `e1_web_marta.png` ✅ | Cuentas: 3 grupos + `dir_marta` |
+| 2 | `e1_occ_user_add.png` ✅ | Terminal con los `occ user:add` |
+| 3 | `e1_occ_listado.png` ✅ | `occ user:list` y `occ group:list` |
+| 4 | `e1_web_cuentas_final.png` ✅ | Cuentas: los 4 usuarios con grupo y cuota |
+| 5 | `e2_occ_cuota.png` ✅ | `occ user:info ven_ana` con 10 MB |
 | 6 | `e2_rechazo_15mb.png` | Ana: error al subir 15 MB |
 | 7 | `e3_compartir_ventas.png` | Compartir `Ventas/` → grupo Ventas, editar |
 | 8 | `e3_compartir_normativa.png` | Compartir `Normativa/` → Ventas + Tecnico, solo lectura |

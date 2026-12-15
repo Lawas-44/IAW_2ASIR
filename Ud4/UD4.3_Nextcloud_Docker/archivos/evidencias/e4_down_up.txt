@@ -1,0 +1,35 @@
+$ docker compose down
+ Container ud4nube-app-1 Stopping 
+ Container ud4nube-app-1 Stopped 
+ Container ud4nube-app-1 Removing 
+ Container ud4nube-app-1 Removed 
+ Container ud4nube-redis-1 Stopping 
+ Container ud4nube-db-1 Stopping 
+ Container ud4nube-redis-1 Stopped 
+ Container ud4nube-redis-1 Removing 
+ Container ud4nube-db-1 Stopped 
+ Container ud4nube-db-1 Removing 
+ Container ud4nube-redis-1 Removed 
+ Container ud4nube-db-1 Removed 
+ Network ud4nube_default Removing 
+ Network ud4nube_default Removed 
+$ docker compose up -d
+ Network ud4nube_default Creating 
+ Network ud4nube_default Created 
+ Container ud4nube-db-1 Creating 
+ Container ud4nube-redis-1 Creating 
+ Container ud4nube-redis-1 Created 
+ Container ud4nube-db-1 Created 
+ Container ud4nube-app-1 Creating 
+ Container ud4nube-app-1 Created 
+ Container ud4nube-db-1 Starting 
+ Container ud4nube-redis-1 Starting 
+ Container ud4nube-db-1 Started 
+ Container ud4nube-db-1 Waiting 
+ Container ud4nube-redis-1 Started 
+ Container ud4nube-db-1 Healthy 
+ Container ud4nube-app-1 Starting 
+ Container ud4nube-app-1 Started 
+$ ls -l data/admin/files/ (tras down+up)
+total 34592
+-rw-r--r--. 1 www-data www-data      193 Dec  1 11:41 informe.pdf

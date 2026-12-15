@@ -1,0 +1,15 @@
+$ occ status
+  - installed: true
+  - version: 35.0.3.2
+  - versionstring: 35.0.3
+  - edition: 
+  - maintenance: false
+  - needsDbUpgrade: false
+  - productname: Nextcloud
+  - extendedSupport: false
+$ occ user:list
+  - admin: admin
+$ curl -I http://localhost:8080
+HTTP/1.1 302 Found
+Date: Tue, 01 Dec 2026 11:41:37 GMT
+Server: Apache/2.4.71 (Debian)

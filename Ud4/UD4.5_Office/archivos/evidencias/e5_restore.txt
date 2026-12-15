@@ -1,0 +1,32 @@
+$ chmod +x restore.sh
+time ./restore.sh 20261215_1216
+[1/4] Modo mantenimiento y parada de Nextcloud
+Maintenance mode enabled
+ Container ud4nube-app-1 Stopping 
+ Container ud4nube-app-1 Stopped 
+[2/4] Restaurando archivos desde backups/nc_files_20261215_1216.tar.gz
+[3/4] Restaurando base de datos desde backups/nc_db_20261215_1216.sql
+[4/4] Arrancando Nextcloud
+ Container ud4nube-redis-1 Restarting 
+ Container ud4nube-redis-1 Started 
+ Container ud4nube-db-1 Waiting 
+ Container ud4nube-db-1 Healthy 
+ Container ud4nube-app-1 Starting 
+ Container ud4nube-app-1 Started 
+Maintenance mode disabled
+Updated data-fingerprint to 32c46b988533f5dc9fc5a3c99afebd6e
+Starting scan for user 1 out of 5 (admin)
+Starting scan for user 2 out of 5 (dir_marta)
+Starting scan for user 3 out of 5 (tec_pablo)
+Starting scan for user 4 out of 5 (ven_ana)
+Starting scan for user 5 out of 5 (ven_luis)
++---------+-------+-----+---------+---------+--------+--------------+
+| Folders | Files | New | Updated | Removed | Errors | Elapsed time |
++---------+-------+-----+---------+---------+--------+--------------+
+| 44      | 315   | 0   | 108     | 2       | 0      | 00:00:00     |
++---------+-------+-----+---------+---------+--------+--------------+
+Restauración terminada. Entra en Nextcloud y comprueba tus archivos.
+
+real	0m34,695s
+user	0m0,486s
+sys	0m0,319s

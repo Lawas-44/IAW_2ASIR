@@ -1,0 +1,15 @@
+$ ip -4 addr show | grep inet; occ config:system:get trusted_domains
+    inet 127.0.0.1/8 scope host lo
+    inet 172.16.204.39/24 brd 172.16.204.255 scope global dynamic noprefixroute eno1
+    inet 10.248.113.36/21 brd 10.248.119.255 scope global dynamic noprefixroute wlp3s0
+    inet 172.22.0.1/16 brd 172.22.255.255 scope global br-63e34b61b2be
+    inet 172.19.0.1/16 brd 172.19.255.255 scope global br-6ba7d6cf4176
+    inet 172.18.0.1/16 brd 172.18.255.255 scope global br-73472779a897
+    inet 172.21.0.1/16 brd 172.21.255.255 scope global br-892c31b852cf
+    inet 172.30.0.1/24 brd 172.30.0.255 scope global br-be889df69709
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+    inet 172.31.0.1/24 brd 172.31.0.255 scope global br-d80b8697848b
+    inet 172.20.0.1/16 brd 172.20.255.255 scope global br-245c83e0983d
+localhost
+localhost
+10.248.113.36

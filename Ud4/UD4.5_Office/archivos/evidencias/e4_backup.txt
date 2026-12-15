@@ -1,0 +1,10 @@
+$ chmod +x backup.sh && ./backup.sh
+[1/4] Activando modo mantenimiento (nadie escribe mientras copiamos)
+Maintenance mode enabled
+[2/4] Volcado lógico de la base de datos -> backups/nc_db_20261215_1216.sql
+[3/4] Copia física del volumen ud4nube_nextcloud -> backups/nc_files_20261215_1216.tar.gz
+[4/4] Desactivando modo mantenimiento
+Maintenance mode disabled
+Copia terminada:
+-rw-r--r--. 1 root root 2,3M dic 15 12:16 backups/nc_db_20261215_1216.sql
+-rw-r--r--. 1 root root 546M dic 15 12:17 backups/nc_files_20261215_1216.tar.gz

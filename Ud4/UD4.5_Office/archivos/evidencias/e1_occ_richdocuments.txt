@@ -1,0 +1,25 @@
+$ occ app:enable richdocuments
+occ config:system:set allow_local_remote_servers --value=true --type=boolean
+occ config:app:set richdocuments wopi_url --value="http://10.248.113.36:9980"
+occ richdocuments:activate-config
+richdocuments 12.0.3 enabled
+System config value allow_local_remote_servers set to boolean true
+Config value 'wopi_url' for app 'richdocuments' is now set to 'http://10.248.113.36:9980', stored as mixed in fast cache
+✓ Reset callback url autodetect
+Checking configuration
+🛈 Configured WOPI URL: http://10.248.113.36:9980
+🛈 Configured public WOPI URL: http://10.248.113.36:9980
+🛈 Configured callback URL: 
+
+✓ Fetched /hosting/discovery endpoint
+✓ Valid mimetype response
+✓ Valid capabilities entry
+✓ Fetched /hosting/capabilities endpoint
+✓ Detected WOPI server: Collabora Online Development Edition 26.04.6.2
+
+Collabora URL (used for Nextcloud to contact the Collabora server):
+  http://10.248.113.36:9980
+Collabora public URL (used in the browser to open Collabora):
+  http://10.248.113.36:9980
+Callback URL (used by Collabora to connect back to Nextcloud):
+  autodetected (will use the same URL as your user for browsing Nextcloud)

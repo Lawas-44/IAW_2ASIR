@@ -1,0 +1,23 @@
+$ ls -lh backups/
+grep -c "INSERT INTO" backups/nc_db_*.sql
+tar tzf backups/nc_files_*.tar.gz | grep Acta
+total 548M
+-rw-r--r--. 1 root root 2,3M dic 15 12:16 nc_db_20261215_1216.sql
+-rw-r--r--. 1 root root 546M dic 15 12:17 nc_files_20261215_1216.tar.gz
+47
+./data/dir_marta/files/Ventas/Acta.odt
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336287
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336387
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336402
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336588
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336492
+./data/dir_marta/files_versions/Ventas/Acta.odt.v1797336288
+./data/dir_marta/files_trashbin/files/Acta.docx.d1797336011
+./data/dir_marta/files_trashbin/files/Acta.odt.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.docx.v1797335953.d1797336011
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336261.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336220.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336167.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336133.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336021.d1797336278
+./data/dir_marta/files_trashbin/versions/Acta.odt.v1797336020.d1797336278

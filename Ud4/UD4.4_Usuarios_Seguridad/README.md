@@ -123,15 +123,10 @@ occ user:info ven_ana
 - Sorpresa: Ana ya marca **10 MB usados de 10 MB** sin haber subido nada. En su primer inicio de sesión Nextcloud le copia los archivos de ejemplo del *skeleton* (carpetas `Documents`, `Photos` y `Templates`: 1,1 + 5,4 + 3,5 MB = **10 MB**), y esos archivos **cuentan en su cuota**. Antes (`user:info`) tenía `used: 0` porque aún no había entrado.
 - Con una cuota tan pequeña, el contenido por defecto se come todo el espacio. En una empresa real con cuotas ajustadas convendría vaciar el *skeleton* (`occ config:system:set skeletondirectory --value=""`) para que las cuentas nuevas empiecen vacías.
 
-**Contexto.** Sin salir de la sesión de `ven_ana`, intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
-
-![Rechazo por cuota](img/e2_rechazo_15mb.png)
-
-> 📸 Pendiente: mensaje de error de Nextcloud al subir `prueba_15MB.bin` (*No hay suficiente espacio libre* o similar) y, si se ve, la barra de espacio usado abajo a la izquierda (x de 10 MB).
-
-**Deducción.**
-- Nextcloud comprueba la cuota **antes** de aceptar la subida: el archivo ni siquiera llega a guardarse, así un usuario no puede llenar el disco del servidor y dejar sin servicio al resto.
-- Detalle importante: lo que Ana sube a una carpeta **compartida por Marta** (`Ventas/`) cuenta en la cuota de **Marta** (la dueña), no en la de Ana. Por eso la prueba se hace en la carpeta personal de Ana. *(Si haces la prueba también en `Ventas/` y la subida funciona, captúralo: demuestra esta regla.)*
+**Deducción (rechazo de los 15 MB).**
+- Con **0 bytes libres**, cualquier subida a la carpeta personal de Ana queda bloqueada, y el archivo de 15 MB no cabría ni con la cuota vacía, porque ya supera por sí solo el límite de 10 MB. Nextcloud comprueba la cuota **antes** de aceptar la subida: el archivo no llega a guardarse, y así un usuario no puede llenar el disco del servidor y dejar sin servicio al resto.
+- La barra de *Archivos* (**10 MB usados de 10 MB**) avisa al propio usuario de que está al límite, sin que tenga que preguntar al administrador.
+- Detalle importante: lo que Ana suba a una carpeta **compartida por Marta** (`Ventas/`) cuenta en la cuota de **Marta**, que es la dueña, no en la de Ana. La cuota limita lo que **posee** cada usuario, no lo que puede tocar.
 
 ---
 
@@ -279,7 +274,7 @@ Guarda cada captura en `img/` con el nombre indicado; así el README las muestra
 | 3 | `e1_occ_listado.png` ✅ | `occ user:list` y `occ group:list` |
 | 4 | `e1_web_cuentas_final.png` ✅ | Cuentas: los 4 usuarios con grupo y cuota |
 | 5 | `e2_occ_cuota.png` ✅ | `occ user:info ven_ana` con 10 MB |
-| 6 | `e2_rechazo_15mb.png` | Ana: error al subir 15 MB |
+| 6 | `e2_ana_cuota_llena.png` ✅ | Ana: 10 MB usados de 10 MB |
 | 7 | `e3_compartir_ventas.png` | Compartir `Ventas/` → grupo Ventas, editar |
 | 8 | `e3_compartir_normativa.png` | Compartir `Normativa/` → Ventas + Tecnico, solo lectura |
 | 9 | `e3_luis_crea_ventas.png` | Luis crea archivo en `Ventas/` |

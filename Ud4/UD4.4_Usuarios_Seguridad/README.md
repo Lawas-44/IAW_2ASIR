@@ -115,7 +115,15 @@ occ user:info ven_ana
 - `used: 0` y `last_seen: never`: Ana todavía no ha iniciado sesión ni subido nada, así que tiene la cuota entera libre. Cualquier archivo de más de 10 MB debería ser rechazado.
 - `user_directory: /var/www/html/data/ven_ana` indica dónde se guardarán sus archivos dentro del contenedor (en el volumen `ud4nube_nextcloud`): la cuota limita lo que puede ocupar esa carpeta.
 
-**Contexto.** Entramos como `ven_ana` (ventana de incógnito) e intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
+**Contexto.** Entramos por primera vez como `ven_ana` en una ventana de incógnito, todavía sin subir nada.
+
+![Cuota de Ana llena en el primer inicio de sesión](img/e2_ana_cuota_llena.png)
+
+**Deducción.**
+- Sorpresa: Ana ya marca **10 MB usados de 10 MB** sin haber subido nada. En su primer inicio de sesión Nextcloud le copia los archivos de ejemplo del *skeleton* (carpetas `Documents`, `Photos` y `Templates`: 1,1 + 5,4 + 3,5 MB = **10 MB**), y esos archivos **cuentan en su cuota**. Antes (`user:info`) tenía `used: 0` porque aún no había entrado.
+- Con una cuota tan pequeña, el contenido por defecto se come todo el espacio. En una empresa real con cuotas ajustadas convendría vaciar el *skeleton* (`occ config:system:set skeletondirectory --value=""`) para que las cuentas nuevas empiecen vacías.
+
+**Contexto.** Como `ven_ana` (ventana de incógnito) e intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
 
 ![Rechazo por cuota](img/e2_rechazo_15mb.png)
 

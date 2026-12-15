@@ -2,8 +2,6 @@
 
 **Entorno:** Nextcloud de la sesión 1 (Docker) · **Empresa simulada:** NubeASIR · **Móvil:** app de autenticación TOTP (Aegis / FreeOTP / Google / Microsoft Authenticator)
 
-> Estado: BORRADOR. Cada `📸 Pendiente` se sustituye por la captura real (con el nombre de archivo indicado en `img/`) y se ajustan contexto y deducción a lo que se ve de verdad.
-
 ## Estructura de la entrega
 
 ```
@@ -21,7 +19,6 @@ Ud4/UD4.4_Usuarios_Seguridad/
 4. [E4 · Enlace público con contraseña (1 pt)](#e4--enlace-público-con-contraseña-1-pt)
 5. [E5 · 2FA: activación y login con código (2,5 pt)](#e5--2fa-activación-y-login-con-código-25-pt)
 6. [Autoevaluación](#autoevaluación)
-7. [Pasos que debe hacer el alumno](#pasos-que-debe-hacer-el-alumno)
 
 ---
 
@@ -200,7 +197,7 @@ occ user:info ven_ana
 
 ## E5 · 2FA: activación y login con código (2,5 pt)
 
-**Contexto.** TOTP (*Time-based One-Time Password*): el servidor y el móvil comparten una clave secreta (va en el QR) y cada 30 s generan el mismo código de 6 dígitos a partir de esa clave y la hora. Primero activamos la app en el servidor como administrador:
+**Contexto.** TOTP (*Time-based One-Time Password*): el servidor y el móvil comparten una clave secreta (va dentro del QR) y, cada 30 s, los dos calculan el mismo código de 6 dígitos a partir de esa clave y de la hora. Primero activamos la app en el servidor como administrador:
 
 ```bash
 occ app:enable twofactor_totp
@@ -208,27 +205,32 @@ occ app:enable twofactor_totp
 
 ![App TOTP activada](img/e5_occ_app_enable.png)
 
-> 📸 Pendiente: salida *twofactor_totp … enabled*.
+**Deducción.** La respuesta es **`twofactor_totp already enabled`**: en Nextcloud 35 la app viene instalada y activada de serie, así que el comando no cambia nada y no da error (es *idempotente*). Que esté activada en el servidor solo significa que los usuarios **pueden** usar TOTP; ninguna cuenta está protegida hasta que cada usuario vincula su móvil.
 
-**Contexto.** Como `dir_marta`: **Avatar → Configuración personal → Seguridad → Autenticación en dos pasos → Activar TOTP**, escaneamos el QR con la app del móvil y confirmamos con el código.
+**Contexto.** Como `dir_marta`: **Avatar → Personal settings → Security → Two-Factor Authentication → Enable TOTP**. Nextcloud genera la clave secreta, la muestra en texto y dentro de un QR, y pide un código de prueba. Escaneamos el QR con la app del móvil, que crea la entrada *Nextcloud: dir_marta*.
 
 ![QR de vinculación (tapado)](img/e5_qr_tapado.png)
 
-> 📸 Pendiente: página con el QR y la clave secreta **tapados**.
+**Deducción.**
+- La casilla *Enable TOTP* sigue **pendiente** (el círculo de carga) hasta que se escribe un código válido y se pulsa **Verify**. Así Nextcloud se asegura de que el móvil quedó bien configurado antes de exigir el código; si no, Marta podría quedarse fuera de su propia cuenta.
+- El aviso sobre *app passwords* es importante: los clientes de escritorio o del móvil que se conectan solo con usuario y contraseña dejarán de funcionar. Cada uno necesita su propia contraseña de aplicación.
+- La clave y el QR están **tapados**: quien los tenga puede generar los mismos códigos desde su propio móvil.
 
 ![TOTP activado y códigos de respaldo](img/e5_totp_activo_codigos.png)
 
-> 📸 Pendiente: TOTP ya activado y los 10 códigos de respaldo generados (**tapados**). Opcional: captura del móvil con la entrada *Nextcloud: dir_marta* (código tapado o caducado).
+**Deducción.** *Enable TOTP* ya aparece marcado: el código de prueba coincidió y el 2FA está activo. Después generamos los **10 códigos de respaldo** (tapados en la captura), que sirven de un solo uso si se pierde el móvil. Nextcloud avisa de que *no se podrán volver a leer* y de que regenerarlos invalida los anteriores: el servidor solo guarda su *hash*. Por eso hay que guardarlos **fuera del portátil**, en papel o en un gestor de contraseñas.
 
 **Contexto.** Cerramos sesión y entramos de nuevo como `dir_marta`.
 
 ![Nextcloud pide el código tras la contraseña](img/e5_login_pide_codigo.png)
 
-> 📸 Pendiente: tras la contraseña, pantalla que pide el código TOTP (y la opción de usar un código de respaldo).
+**Deducción.** Tras aceptar la contraseña, Nextcloud **no abre la sesión**: pide el *Authentication code* de la app. La contraseña ya no basta, hace falta **algo que sabes** (contraseña) **+ algo que tienes** (el móvil). Si roban la contraseña de Marta, sin su móvil no entran. La pantalla ofrece también *Use backup code* para el caso de perder el móvil. Con el código real del móvil, el acceso funciona.
+
+**Contexto.** Repetimos el inicio de sesión y escribimos un código inventado: `123456`.
 
 ![Código inventado rechazado](img/e5_codigo_invalido.png)
 
-> 📸 Pendiente: escribir `123456` → mensaje de error / vuelta a pedir código.
+**Deducción.** Nextcloud responde **"Error while validating your second factor"** y vuelve a pedir el código, sin dejar pasar. Adivinar el código es muy improbable (1 entre un millón) y además caduca a los 30 s. Por la misma razón, el móvil y el servidor deben tener la **hora bien puesta**: si no, ni siquiera el código correcto coincidiría.
 
 ```bash
 occ twofactorauth:state dir_marta
@@ -236,65 +238,17 @@ occ twofactorauth:state dir_marta
 
 ![Estado del 2FA de Marta](img/e5_occ_state.png)
 
-> 📸 Pendiente: salida que indica que el 2FA está activado para `dir_marta` y los proveedores activos (`totp`, `backup_codes`).
-
-**Deducción.**
-- La contraseña sola ya no basta: si roban la de Marta, sin su móvil no entran. Es **algo que sabes + algo que tienes**.
-- Un código capturado no sirve después: caduca a los 30 s. Por eso `123456` se rechaza, y por eso la hora del móvil y la del anfitrión deben estar bien (si no coinciden, ningún código coincide).
-- El QR, la clave secreta y los códigos de respaldo equivalen a la cuenta: se tapan en las capturas y los códigos se guardan **fuera del portátil**.
-- `occ twofactorauth:state` permite al administrador comprobar qué cuentas lo tienen activo sin entrar en ellas.
+**Deducción.** `Two-factor authentication is enabled for user dir_marta`, con dos proveedores activos: **`totp`** (la app del móvil) y **`backup_codes`** (los códigos de respaldo). El administrador puede comprobar desde la terminal qué cuentas tienen el 2FA activo sin entrar en ellas. Y si Marta perdiera móvil y códigos, el administrador podría quitarle el TOTP con `occ twofactorauth:disable dir_marta totp` para que vuelva a vincular un móvil nuevo.
 
 ---
 
 ## Autoevaluación
 
 **1. ¿Por qué es mejor compartir con un grupo que persona a persona?**
-📝 *(Pista: altas y bajas de empleados, errores al olvidar a alguien, revisar quién tiene acceso.)*
+Porque el permiso se gestiona en **un solo sitio**. Si entra un comercial nuevo, basta con meterlo en el grupo Ventas y recibe `Ventas/` y `Normativa/` con los permisos correctos, como le pasó a Pablo con `Normativa/` sin que Marta lo nombrara. Si alguien se va o cambia de departamento, sacarlo del grupo le retira todos los accesos de una vez. Persona a persona habría que repetir cada compartición y es fácil olvidar a alguien, o dejar a un antiguo empleado con acceso.
 
 **2. ¿Qué es el principio de mínimo privilegio? Pon un ejemplo de esta práctica.**
-📝 *(Pista: `Normativa/` en solo lectura para Ventas y Tecnico; Pablo sin acceso a `Ventas/`.)*
+Dar a cada usuario **solo los permisos que necesita** para su trabajo, ni uno más. En la práctica: `Normativa/` está en *solo lectura* para Ventas y Tecnico (la leen, pero solo Dirección la cambia; a Luis no le aparece *Eliminar*), Pablo ni siquiera ve `Ventas/` porque no la necesita, el cliente solo puede ver el catálogo y ningún empleado está en el grupo `admin`. Si una cuenta se ve comprometida, el daño queda limitado a lo que esa cuenta podía hacer.
 
 **3. Si Marta pierde el móvil, ¿cómo entra?**
-📝 *(Pista: códigos de respaldo; si tampoco los tiene, el administrador puede desactivar su TOTP con `occ twofactorauth:disable dir_marta totp` tras comprobar su identidad, y ella vuelve a vincular un móvil nuevo.)*
-
----
-
-## Pasos que debe hacer el alumno
-
-Guarda cada captura en `img/` con el nombre indicado; así el README las muestra sin tocar nada.
-
-**Preparación**
-- [x] Comprobar que el Nextcloud de la sesión 1 (`ud4nube`) está en marcha y crear el alias `occ` (captura `00_occ_status.png`).
-- [ ] Preparar un archivo de 15 MB:
-  - Linux: `dd if=/dev/zero of=prueba_15MB.bin bs=1M count=15`
-  - PowerShell: `$f=[IO.File]::Create("$PWD\prueba_15MB.bin"); $f.SetLength(15MB); $f.Close()`
-- [ ] Tener un PDF cualquiera renombrado a `Catalogo.pdf` y la app de autenticación instalada en el móvil (hora automática activada).
-
-**Capturas (en este orden)**
-
-| # | Archivo | Qué se ve |
-|---|---|---|
-| 1 | `e1_web_grupos.png` + `e1_web_marta.png` ✅ | Cuentas: 3 grupos + `dir_marta` |
-| 2 | `e1_occ_user_add.png` ✅ | Terminal con los `occ user:add` |
-| 3 | `e1_occ_listado.png` ✅ | `occ user:list` y `occ group:list` |
-| 4 | `e1_web_cuentas_final.png` ✅ | Cuentas: los 4 usuarios con grupo y cuota |
-| 5 | `e2_occ_cuota.png` ✅ | `occ user:info ven_ana` con 10 MB |
-| 6 | `e2_ana_cuota_llena.png` ✅ | Ana: 10 MB usados de 10 MB |
-| 7 | `e3_compartir_ventas.png` ✅ | Compartir `Ventas/` → grupo Ventas, editar |
-| 8 | `e3_compartir_normativa.png` ✅ | Compartir `Normativa/` → Ventas + Tecnico, solo lectura |
-| 9 | `e3_luis_crea_ventas.png` ✅ | Luis crea archivo en `Ventas/` |
-| 10 | `e3_luis_normativa.png` ✅ | Luis: sin *Eliminar* en `Normativa/` |
-| 11 | `e3_pablo_archivos.png` ✅ | Pablo: ve `Normativa/`, no `Ventas/` |
-| 12 | `e4_enlace_config.png` ✅ | Enlace con contraseña y caducidad |
-| 13 | `e4_incognito_password.png` ✅ | Incógnito: pide contraseña |
-| 14 | `e5_occ_app_enable.png` | `occ app:enable twofactor_totp` |
-| 15 | `e5_qr_tapado.png` | QR y secreto **tapados** |
-| 16 | `e5_totp_activo_codigos.png` | TOTP activo + códigos **tapados** |
-| 17 | `e5_login_pide_codigo.png` | Login pide el código |
-| 18 | `e5_codigo_invalido.png` | `123456` rechazado |
-| 19 | `e5_occ_state.png` | `occ twofactorauth:state dir_marta` |
-
-**Cierre**
-- [ ] Rellenar la columna *Resultado* de la tabla de pruebas de E3 y responder la autoevaluación.
-- [ ] Sustituir cada `📸 Pendiente` por lo que se ve de verdad (mensajes, nombres, fechas) y ajustar contexto y deducción.
-- [ ] `git add Ud4/UD4.4_Usuarios_Seguridad` · `git commit -m "UD4.4: evidencias sesión 2"` · `git push`.
+En la pantalla del código elige **Use backup code** y escribe uno de sus 10 códigos de respaldo (cada uno sirve una sola vez). Una vez dentro, desactiva TOTP, lo vuelve a activar con el móvil nuevo y regenera los códigos. Si tampoco tiene los códigos, el administrador, tras comprobar que es ella, puede quitarle el segundo factor con `occ twofactorauth:disable dir_marta totp` para que lo configure de nuevo.

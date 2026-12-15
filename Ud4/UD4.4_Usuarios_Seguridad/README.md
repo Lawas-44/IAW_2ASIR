@@ -40,11 +40,16 @@ Ud4/UD4.4_Usuarios_Seguridad/
 | `Normativa/` | grupos Ventas y Tecnico | Solo lectura |
 | `Catalogo.pdf` | enlace público | Contraseña + caducidad |
 
-Alias usado en toda la práctica (desde la carpeta del `docker-compose.yml`):
+El Nextcloud de la sesión 1 corre en el proyecto Docker `ud4nube` (contenedores `ud4nube-app-1`, `ud4nube-db-1` y `ud4nube-redis-1`) y se publica en `http://localhost:8080`. Para no escribir el comando completo creamos un alias que llama al contenedor por su nombre, así funciona desde cualquier carpeta:
 
 ```bash
-alias occ='docker compose exec -u www-data app php occ'
+alias occ='sudo docker exec -it -u www-data ud4nube-app-1 php occ'
+occ status
 ```
+
+![Alias occ y estado de Nextcloud](img/00_occ_status.png)
+
+**Deducción.** `installed: true`, `maintenance: false` y `needsDbUpgrade: false`: Nextcloud **35.0.3** está instalado, accesible y con la base de datos al día, así que podemos administrarlo por terminal. `-u www-data` ejecuta `occ` con el usuario dueño de los archivos de Nextcloud (como root dejaría ficheros que el servidor web no puede leer). Más tarde se añadió `-it` al alias: sin terminal interactiva, `occ user:add` no puede pedir la contraseña.
 
 ---
 
@@ -244,8 +249,7 @@ occ twofactorauth:state dir_marta
 Guarda cada captura en `img/` con el nombre indicado; así el README las muestra sin tocar nada.
 
 **Preparación**
-- [ ] Levantar el Nextcloud de la sesión 1 (`docker compose up -d`) y entrar como administrador.
-- [ ] Crear el alias `occ` (Linux) o la función en PowerShell: `function occ { docker compose exec -u www-data app php occ @args }`.
+- [x] Comprobar que el Nextcloud de la sesión 1 (`ud4nube`) está en marcha y crear el alias `occ` (captura `00_occ_status.png`).
 - [ ] Preparar un archivo de 15 MB:
   - Linux: `dd if=/dev/zero of=prueba_15MB.bin bs=1M count=15`
   - PowerShell: `$f=[IO.File]::Create("$PWD\prueba_15MB.bin"); $f.SetLength(15MB); $f.Close()`

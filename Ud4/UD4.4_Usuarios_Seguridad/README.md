@@ -177,19 +177,24 @@ occ user:info ven_ana
 
 ## E4 · Enlace público con contraseña (1 pt)
 
-**Contexto.** Un cliente sin cuenta necesita el catálogo. Como `dir_marta` subimos `Catalogo.pdf` y en **Compartir → Compartir enlace** activamos **Proteger con contraseña** y **Fecha de caducidad**.
+**Contexto.** Un cliente sin cuenta en Nextcloud necesita el catálogo. Como `dir_marta` subimos `catalogo.pdf` y en **Sharing → Share link** creamos un enlace público. En *Advanced settings* lo dejamos en **View only**, activamos **Set password** (con una contraseña) y **Set expiration date** (23/12/2026, una semana después de la práctica).
 
 ![Configuración del enlace público](img/e4_enlace_config.png)
 
-> 📸 Pendiente: opciones del enlace de `Catalogo.pdf` con contraseña activada (contraseña **tapada**) y fecha de caducidad.
+**Deducción.**
+- **View only**: el cliente puede ver el catálogo pero no modificarlo. Es el mínimo privilegio aplicado a alguien de fuera de la empresa.
+- Una vez guardada, la contraseña **no se vuelve a mostrar**: el campo aparece vacío con la opción *Replace current password*. Nextcloud guarda solo un *hash* de la contraseña, así que ni la propia Marta la puede consultar; si se olvida, se sustituye por otra.
+- La **fecha de caducidad** hace que el enlace deje de funcionar solo, aunque Marta se olvide de retirarlo. Así un enlace antiguo reenviado o filtrado no queda abierto para siempre.
+- *Hide download* está desmarcado: el cliente puede descargar el PDF, que es lo que queremos con un catálogo. Para un documento sensible lo marcaríamos (aunque una captura de pantalla seguiría siendo posible).
 
-**Contexto.** Abrimos el enlace en una ventana de incógnito, sin sesión iniciada.
+**Contexto.** Copiamos el enlace y lo abrimos en una ventana de incógnito, sin ninguna sesión iniciada en Nextcloud.
 
 ![El enlace pide contraseña](img/e4_incognito_password.png)
 
-> 📸 Pendiente: página pública de Nextcloud pidiendo la contraseña (y, si quieres, otra tras escribir una contraseña incorrecta: *La contraseña es incorrecta*).
-
-**Deducción.** Sin contraseña, el enlace funcionaría como una llave: quien lo tenga (reenviado, publicado en un foro) abre el archivo. Con contraseña hacen falta **dos datos** y, si se mandan por canales distintos (enlace por correo y contraseña por teléfono), filtrar uno no basta. La caducidad limita el daño si se filtran ambos. Es solo lectura: el cliente ve el catálogo pero no puede modificarlo.
+**Deducción.**
+- Antes de mostrar nada, Nextcloud redirige a `/s/<token>/authenticate/showshare` y pide la contraseña: **no se ve ni el nombre del archivo**. Hacen falta dos datos, el enlace y la contraseña, así que lo ideal es mandarlos por canales distintos (el enlace por correo y la contraseña por teléfono o mensaje). Así filtrar uno solo no basta.
+- El *token* `kw4dQMXTPFkTtCR` es aleatorio, así que no se puede adivinar el enlace probando URLs. Pero sin contraseña, quien tuviera la URL entraría directamente: **el enlace funcionaría como una llave**.
+- La página sale en español, aunque la cuenta de Marta está en inglés: sin sesión, Nextcloud usa el idioma del navegador del visitante.
 
 ---
 
@@ -280,8 +285,8 @@ Guarda cada captura en `img/` con el nombre indicado; así el README las muestra
 | 9 | `e3_luis_crea_ventas.png` ✅ | Luis crea archivo en `Ventas/` |
 | 10 | `e3_luis_normativa.png` ✅ | Luis: sin *Eliminar* en `Normativa/` |
 | 11 | `e3_pablo_archivos.png` ✅ | Pablo: ve `Normativa/`, no `Ventas/` |
-| 12 | `e4_enlace_config.png` | Enlace con contraseña y caducidad |
-| 13 | `e4_incognito_password.png` | Incógnito: pide contraseña |
+| 12 | `e4_enlace_config.png` ✅ | Enlace con contraseña y caducidad |
+| 13 | `e4_incognito_password.png` ✅ | Incógnito: pide contraseña |
 | 14 | `e5_occ_app_enable.png` | `occ app:enable twofactor_totp` |
 | 15 | `e5_qr_tapado.png` | QR y secreto **tapados** |
 | 16 | `e5_totp_activo_codigos.png` | TOTP activo + códigos **tapados** |

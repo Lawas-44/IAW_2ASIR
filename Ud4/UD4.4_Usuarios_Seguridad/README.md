@@ -123,7 +123,7 @@ occ user:info ven_ana
 - Sorpresa: Ana ya marca **10 MB usados de 10 MB** sin haber subido nada. En su primer inicio de sesión Nextcloud le copia los archivos de ejemplo del *skeleton* (carpetas `Documents`, `Photos` y `Templates`: 1,1 + 5,4 + 3,5 MB = **10 MB**), y esos archivos **cuentan en su cuota**. Antes (`user:info`) tenía `used: 0` porque aún no había entrado.
 - Con una cuota tan pequeña, el contenido por defecto se come todo el espacio. En una empresa real con cuotas ajustadas convendría vaciar el *skeleton* (`occ config:system:set skeletondirectory --value=""`) para que las cuentas nuevas empiecen vacías.
 
-**Contexto.** Como `ven_ana` (ventana de incógnito) e intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
+**Contexto.** Sin salir de la sesión de `ven_ana`, intentamos subir un archivo de 15 MB **a su carpeta personal** (raíz de *Archivos*, no dentro de `Ventas/`).
 
 ![Rechazo por cuota](img/e2_rechazo_15mb.png)
 

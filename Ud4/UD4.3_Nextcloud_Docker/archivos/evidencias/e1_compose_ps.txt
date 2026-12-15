@@ -1,0 +1,4 @@
+NAME              IMAGE              COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ud4nube-app-1     nextcloud:apache   "/entrypoint.sh apac…"   app       11 seconds ago   Up Less than a second     0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+ud4nube-db-1      mariadb:11         "docker-entrypoint.s…"   db        11 seconds ago   Up 11 seconds (healthy)   3306/tcp
+ud4nube-redis-1   redis:7-alpine     "docker-entrypoint.s…"   redis     11 seconds ago   Up 11 seconds             6379/tcp

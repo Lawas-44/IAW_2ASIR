@@ -132,46 +132,46 @@ occ user:info ven_ana
 
 ## E3 · Carpetas compartidas y pruebas de Luis y Pablo (3 pt)
 
-**Contexto.** Entramos como `dir_marta`, creamos `Ventas/` y `Normativa/` (con algún documento dentro) y las compartimos desde el panel **Compartir** de cada carpeta, con el grupo, no persona a persona.
+**Contexto.** Entramos como `dir_marta` y creamos dos carpetas: `Ventas/` y `Normativa/`, con un documento `Vacaciones.md` dentro de esta última. Las compartimos desde la pestaña **Sharing** del panel lateral de cada carpeta, eligiendo el **grupo** en el buscador (el que aparece como *(group)*), no a cada persona. La interfaz de Marta sale en inglés porque el idioma es una preferencia de cada cuenta.
 
 ![Ventas compartida con el grupo Ventas](img/e3_compartir_ventas.png)
 
-> 📸 Pendiente: panel Compartir de `Ventas/` con el **grupo Ventas** y el permiso **Puede editar**.
+**Deducción.** `Ventas` está compartida con **Ventas (group)** con permiso **Can edit**: los comerciales pueden crear, modificar y borrar dentro. La dueña sigue siendo Marta (aparece bajo el nombre de la carpeta), así que lo que suban sus compañeros ocupará espacio de **su** cuota, no de la de ellos.
 
 ![Normativa compartida en solo lectura](img/e3_compartir_normativa.png)
 
-> 📸 Pendiente: panel Compartir de `Normativa/` con los grupos **Ventas** y **Tecnico** y el permiso **Solo lectura / Puede ver**.
+**Deducción.** `Normativa` está compartida con **Tecnico (group)** y **Ventas (group)**, los dos en **View only**: todos los empleados la pueden leer, pero solo Dirección la puede cambiar. Es el **mínimo privilegio** aplicado: cada grupo tiene justo el permiso que necesita para su trabajo y nada más.
 
 **Pruebas** (una ventana de incógnito por usuario):
 
 | Quién | Qué intenta | Esperado | Resultado |
 |---|---|:---:|:---:|
-| `ven_luis` | Crear un archivo en `Ventas/` | ✅ | 📝 |
-| `ven_luis` | Borrar algo de `Normativa/` | ❌ | 📝 |
-| `tec_pablo` | Ver `Ventas/` | ❌ | 📝 |
+| `ven_luis` | Crear un archivo en `Ventas/` | ✅ | ✅ Crea `prueba.md` |
+| `ven_luis` | Borrar algo de `Normativa/` | ❌ | ❌ No aparece *Eliminar* |
+| `tec_pablo` | Ver `Ventas/` | ❌ | ❌ No le aparece la carpeta |
 
-**Contexto.** Como `ven_luis` creamos un archivo de texto dentro de `Ventas/`.
+**Contexto.** Como `ven_luis` (avatar *LG* arriba a la derecha) entramos en `Ventas/` y creamos un archivo con **+ Nuevo → Nuevo documento de texto**.
 
 ![Luis crea un archivo en Ventas](img/e3_luis_crea_ventas.png)
 
-> 📸 Pendiente: `Ventas/` abierta como `ven_luis`, con el archivo nuevo creado (se ve el nombre de usuario arriba a la derecha).
+**Deducción.** Luis crea `prueba.md` sin problemas porque el grupo Ventas tiene *Puede editar*. Junto al archivo aparece **Compartido** con el avatar **M**: aunque lo ha creado Luis, está dentro de una carpeta de Marta, así que el recurso sigue siendo de ella. Si Marta deja de compartir la carpeta, Luis deja de ver también lo que creó dentro.
 
-**Contexto.** Como `ven_luis` intentamos borrar un documento de `Normativa/`.
+**Contexto.** Sin salir de la sesión de Luis, entramos en `Normativa/` y abrimos el menú **⋯** de `Vacaciones.md`.
 
 ![Luis no puede borrar en Normativa](img/e3_luis_normativa.png)
 
-> 📸 Pendiente: menú de acciones (⋯) de un archivo de `Normativa/` **sin la opción Eliminar** (y, si se ve, el icono de solo lectura).
+**Deducción.**
+- El menú solo ofrece *Añadir a favoritos, Detalles, Ver, Copiar, Establecer recordatorio* y *Descargar*: **no aparecen Eliminar, Renombrar ni Mover**. Nextcloud no muestra un error al intentarlo, sino que directamente **no ofrece** las acciones que el permiso no permite. Cualquier comercial nuevo que entre en el grupo Ventas tendrá la misma restricción.
+- Matiz importante: *solo lectura* no impide **copiar** ni **descargar**. Luis puede llevarse una copia a su espacio y editarla allí, pero el original de Marta no cambia. Si el contenido fuera confidencial, la solución no sería un permiso de lectura, sino no compartirlo (o, en versiones con esa opción, ocultar la descarga).
 
-**Contexto.** Entramos como `tec_pablo` y miramos sus archivos.
+**Contexto.** Entramos como `tec_pablo` y miramos *Todos los archivos*.
 
 ![Pablo no ve Ventas](img/e3_pablo_archivos.png)
 
-> 📸 Pendiente: *Archivos* de `tec_pablo`: aparece `Normativa/` pero **no** `Ventas/`.
-
 **Deducción.**
-- Luis puede crear en `Ventas/` porque su grupo tiene *Puede editar*; en `Normativa/` no aparece *Eliminar* porque Ventas solo tiene lectura. Es el **mínimo privilegio**: todos leen la normativa, solo Dirección la cambia.
-- Pablo ni siquiera ve `Ventas/`: lo que no se comparte con su grupo no existe para él, así no hay fugas de datos comerciales al departamento técnico.
-- Como se comparte con **grupos**, un comercial nuevo solo necesita entrar en el grupo Ventas para tener los mismos accesos y las mismas restricciones; y al irse, quitarlo del grupo le retira todo de una vez.
+- Las carpetas salen primero y en orden alfabético: `Documents`, **`Normativa`** (con *Compartido* y el avatar **M** de Marta), `Photos` y `Plantillas`. **`Ventas` no aparece**: lo que no se comparte con su grupo, para Pablo no existe, así que no hay forma de que el departamento técnico acceda a los datos comerciales.
+- Pablo recibe `Normativa` sin que Marta lo haya nombrado a él: le llega por ser del grupo **Tecnico**. Compartir con grupos hace que las altas y bajas de empleados no obliguen a revisar carpeta por carpeta.
+- Comparación con E2: Pablo, con 2 GB, recibió todos los archivos de ejemplo (solo `Plantillas` ocupa 22,4 MB y `Nextcloud Manual.pdf`, 29 MB), mientras que a Ana, con 10 MB, solo le cupo una parte. La copia de los archivos de ejemplo también respeta la cuota.
 
 ---
 
@@ -275,11 +275,11 @@ Guarda cada captura en `img/` con el nombre indicado; así el README las muestra
 | 4 | `e1_web_cuentas_final.png` ✅ | Cuentas: los 4 usuarios con grupo y cuota |
 | 5 | `e2_occ_cuota.png` ✅ | `occ user:info ven_ana` con 10 MB |
 | 6 | `e2_ana_cuota_llena.png` ✅ | Ana: 10 MB usados de 10 MB |
-| 7 | `e3_compartir_ventas.png` | Compartir `Ventas/` → grupo Ventas, editar |
-| 8 | `e3_compartir_normativa.png` | Compartir `Normativa/` → Ventas + Tecnico, solo lectura |
-| 9 | `e3_luis_crea_ventas.png` | Luis crea archivo en `Ventas/` |
-| 10 | `e3_luis_normativa.png` | Luis: sin *Eliminar* en `Normativa/` |
-| 11 | `e3_pablo_archivos.png` | Pablo: ve `Normativa/`, no `Ventas/` |
+| 7 | `e3_compartir_ventas.png` ✅ | Compartir `Ventas/` → grupo Ventas, editar |
+| 8 | `e3_compartir_normativa.png` ✅ | Compartir `Normativa/` → Ventas + Tecnico, solo lectura |
+| 9 | `e3_luis_crea_ventas.png` ✅ | Luis crea archivo en `Ventas/` |
+| 10 | `e3_luis_normativa.png` ✅ | Luis: sin *Eliminar* en `Normativa/` |
+| 11 | `e3_pablo_archivos.png` ✅ | Pablo: ve `Normativa/`, no `Ventas/` |
 | 12 | `e4_enlace_config.png` | Enlace con contraseña y caducidad |
 | 13 | `e4_incognito_password.png` | Incógnito: pide contraseña |
 | 14 | `e5_occ_app_enable.png` | `occ app:enable twofactor_totp` |
